@@ -112,19 +112,19 @@ public class MalleablePE {
         return peEditor.getImage();
     }
 
-    public byte[] post_process(byte[] var1, String var2, ReflectiveLoaderInfo var3) {
-        byte[] var4 = (new BeaconRDLL(this.A, var2)).process(var1, var3);
-        String var5;
-        if ("x86".equals(var2)) {
-            var5 = ".stage.transform-x86";
-        } else if ("x64".equals(var2)) {
-            var5 = ".stage.transform-x64";
+    public byte[] post_process(byte[] var1, String arch, ReflectiveLoaderInfo reflectiveLoaderInfo) {
+        byte[] var4 = (new BeaconRDLL(this.A, arch)).process(var1, reflectiveLoaderInfo);
+        String fileName;
+        if ("x86".equals(arch)) {
+            fileName = ".stage.transform-x86";
+        } else if ("x64".equals(arch)) {
+            fileName = ".stage.transform-x64";
         } else {
-            var5 = "";
+            fileName = "";
             var4 = new byte[0];
         }
 
-        Program var6 = this.A.getProgram(var5);
-        return var6 == null ? var4 : var6.transformData(var4);
+        Program program = this.A.getProgram(fileName);
+        return program == null ? var4 : program.transformData(var4);
     }
 }

@@ -26,40 +26,40 @@ public class BeaconRDLL {
     }
 
     public String getLoaderFile() {
-        String var1 = this.profile.getString(".stage.allocator");
-        String var2 = "";
-        if ("HeapAlloc".equals(var1)) {
-            var2 = "resources/BeaconLoader.HA." + this.arch + ".o";
-        } else if ("MapViewOfFile".equals(var1)) {
-            var2 = "resources/BeaconLoader.MVF." + this.arch + ".o";
+        String allocator = this.profile.getString(".stage.allocator");
+        String fileName;
+        if ("HeapAlloc".equals(allocator)) {
+            fileName = "resources/BeaconLoader.HA." + this.arch + ".o";
+        } else if ("MapViewOfFile".equals(allocator)) {
+            fileName = "resources/BeaconLoader.MVF." + this.arch + ".o";
         } else {
-            var2 = "resources/BeaconLoader.VA." + this.arch + ".o";
+            fileName = "resources/BeaconLoader.VA." + this.arch + ".o";
         }
 
-        return var2;
+        return fileName;
     }
 
     protected byte[] getReflectiveLoaderFunction() {
-        String var1 = "getReflectiveLoaderFunction";
-        DevLog.log(DevLog.STORY.CS0217, this.getClass(), var1, "=============================== " + this.getLoaderFile());
-        byte[] var2 = SleevedResource.readResource(this.getLoaderFile());
-        OBJExecutableSimple var3 = new OBJExecutableSimple(var2);
-        var3.parse();
-        var3.processRelocations();
-        if (var3.hasErrors()) {
-            CommonUtils.print_error("RDLL parser errors:\n" + var3.getErrors());
-            throw new RuntimeException("Can't parser rDLL loader file:\n" + var3.getErrors());
+        String loaderFunction = "getReflectiveLoaderFunction";
+        DevLog.log(DevLog.STORY.CS0217, this.getClass(), loaderFunction, "=============================== " + this.getLoaderFile());
+        byte[] rLoaderContent = SleevedResource.readResource(this.getLoaderFile());
+        OBJExecutableSimple objExecutableSimple = new OBJExecutableSimple(rLoaderContent);
+        objExecutableSimple.parse();
+        objExecutableSimple.processRelocations();
+        if (objExecutableSimple.hasErrors()) {
+            CommonUtils.print_error("RDLL parser errors:\n" + objExecutableSimple.getErrors());
+            throw new RuntimeException("Can't parser rDLL loader file:\n" + objExecutableSimple.getErrors());
         } else {
-            AssertUtils.TestRange(var3.getCodeSize(), 1024, 5120);
-            byte[] var4 = var3.getCode();
-            byte[] var5 = new byte[5120];
+            AssertUtils.TestRange(objExecutableSimple.getCodeSize(), 1024, 5120);
+            byte[] code = objExecutableSimple.getCode();
+            byte[] bytes = new byte[5120];
 
-            for (int var6 = 0; var6 < 5120; ++var6) {
-                var5[var6] = var4[var6 % var4.length];
+            for (int i = 0; i < 5120; ++i) {
+                bytes[i] = code[i % code.length];
             }
 
-            DevLog.log(DevLog.STORY.CS0217, this.getClass(), var1, "Returning reflective loader with code length: " + var4.length);
-            return var5;
+            DevLog.log(DevLog.STORY.CS0217, this.getClass(), loaderFunction, "Returning reflective loader with code length: " + code.length);
+            return bytes;
         }
     }
 

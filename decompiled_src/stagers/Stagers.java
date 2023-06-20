@@ -26,63 +26,63 @@ public class Stagers {
         this.add(new ForeignReverseStagerX86(null));
     }
 
-    public static byte[] shellcode(ScListener var0, String var1, String var2) {
-        GenericStager var3 = A.resolve(var0, var1, var2);
-        return var3 != null ? var3.generate() : new byte[0];
+    public static byte[] shellcode(ScListener scListener, String var1, String var2) {
+        GenericStager genericStager = A.resolve(scListener, var1, var2);
+        return genericStager != null ? genericStager.generate() : new byte[0];
     }
 
-    public static byte[] shellcodeBindTcp(ScListener var0, int var1, String var2) {
-        Object var3;
-        if ("x86".equals(var2)) {
-            var3 = new BeaconBindStagerX86(var0);
+    public static byte[] shellcodeBindTcp(ScListener scListener, int var1, String arch) {
+        GenericBindStager genericBindStager;
+        if ("x86".equals(arch)) {
+            genericBindStager = new BeaconBindStagerX86(scListener);
         } else {
-            if (!"x64".equals(var2)) {
-                throw new RuntimeException("Invalid arch '" + var2 + "'");
+            if (!"x64".equals(arch)) {
+                throw new RuntimeException("Invalid arch '" + arch + "'");
             }
 
-            var3 = new BeaconBindStagerX64(var0);
+            genericBindStager = new BeaconBindStagerX64(scListener);
         }
 
-        return ((GenericBindStager) var3).generate(var1);
+        return genericBindStager.generate(var1);
     }
 
-    public static byte[] shellcodeBindPipe(ScListener var0, String var1, String var2) {
-        if ("x86".equals(var2)) {
-            return (new BeaconPipeStagerX86(var0)).generate(var1);
-        } else if ("x64".equals(var2)) {
+    public static byte[] shellcodeBindPipe(ScListener scListener, String var1, String arch) {
+        if ("x86".equals(arch)) {
+            return (new BeaconPipeStagerX86(scListener)).generate(var1);
+        } else if ("x64".equals(arch)) {
             throw new RuntimeException("No x64 option for the bind_pipe stager");
         } else {
-            throw new RuntimeException("Invalid arch '" + var2 + "'");
+            throw new RuntimeException("Invalid arch '" + arch + "'");
         }
     }
 
-    public GenericStager resolve(ScListener var1, String var2, String var3) {
-        Map var4 = null;
-        if ("x86".equals(var3)) {
+    public GenericStager resolve(ScListener scListener, String var2, String arch) {
+        Map var4;
+        if ("x86".equals(arch)) {
             var4 = this.x86_stagers;
-        } else if ("x64".equals(var3)) {
+        } else if ("x64".equals(arch)) {
             var4 = this.x64_stagers;
         } else {
             var4 = null;
         }
 
         if (var4 != null && var4.containsKey(var2)) {
-            return ((GenericStager) var4.get(var2)).create(var1);
+            return ((GenericStager) var4.get(var2)).create(scListener);
         } else {
-            CommonUtils.print_error("shellcode for " + var1.getName() + " is empty. No stager '" + var3 + "' stager for " + var2);
+            CommonUtils.print_error("shellcode for " + scListener.getName() + " is empty. No stager '" + arch + "' stager for " + var2);
             return null;
         }
     }
 
-    public void add(GenericStager var1) {
-        if (!AssertUtils.TestArch(var1.arch())) {
-            CommonUtils.print_info(var1.getClass().toString());
+    public void add(GenericStager genericStager) {
+        if (!AssertUtils.TestArch(genericStager.arch())) {
+            CommonUtils.print_info(genericStager.getClass().toString());
         }
 
-        if ("x86".equals(var1.arch())) {
-            this.x86_stagers.put(var1.payload(), var1);
-        } else if ("x64".equals(var1.arch())) {
-            this.x64_stagers.put(var1.payload(), var1);
+        if ("x86".equals(genericStager.arch())) {
+            this.x86_stagers.put(genericStager.payload(), genericStager);
+        } else if ("x64".equals(genericStager.arch())) {
+            this.x64_stagers.put(genericStager.payload(), genericStager);
         }
     }
 }

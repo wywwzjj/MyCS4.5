@@ -23,21 +23,21 @@ public class PayloadGeneratorStageDialog implements DialogListener, SafeDialogCa
         this.client = var1;
     }
 
-    public void dialogAction(ActionEvent var1, Map var2) {
-        this.options = var2;
-        boolean var3 = DialogUtils.bool(var2, "x64");
-        String var4 = DialogUtils.string(var2, "exitf");
-        String var5 = DialogUtils.string(var2, "listener");
-        ScListener var6 = ListenerUtils.getListener(this.client, var5);
+    public void dialogAction(ActionEvent actionEvent, Map map) {
+        this.options = map;
+        boolean isX64 = DialogUtils.bool(map, "x64");
+        String exitf = DialogUtils.string(map, "exitf");
+        String listener = DialogUtils.string(map, "listener");
+        ScListener var6 = ListenerUtils.getListener(this.client, listener);
         if (var6 == null) {
             this.dialog.setVisible(true);
             DialogUtils.showError("A listener was not selected");
         } else {
             DevLog.log(DevLog.STORY.CS0215_TEST_EXPORT, this.getClass(), "dialogAction", "001");
-            this.stager = ListenerUtils.getListener(this.client, var5).export(this.client, var3 ? "x64" : "x86", "Process".equals(var4) ? 0 : 1);
+            this.stager = ListenerUtils.getListener(this.client, listener).export(this.client, isX64 ? "x64" : "x86", "Process".equals(exitf) ? 0 : 1);
             if (this.stager.length != 0) {
                 Map var7 = DialogUtils.toMap("ASPX: aspx, C: c, C#: cs, HTML Application: hta, Java: java, Perl: pl, PowerShell: ps1, PowerShell Command: txt, Python: py, Raw: bin, Ruby: rb, COM Scriptlet: sct, Veil: txt, VBA: vba");
-                String var8 = DialogUtils.string(var2, "format");
+                String var8 = DialogUtils.string(map, "format");
                 String var9 = "payload." + var7.get(var8);
                 SafeDialogs.saveFile(null, var9, this);
             }

@@ -33,8 +33,8 @@ public class Packer {
         this.addInt(var1);
     }
 
-    public void addInt(int var1) {
-        this.buffer.putInt(0, var1);
+    public void addInt(int i) {
+        this.buffer.putInt(0, i);
         this.write(this.bdata, 0, 4);
     }
 
