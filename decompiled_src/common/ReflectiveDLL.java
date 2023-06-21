@@ -47,8 +47,8 @@ public class ReflectiveDLL {
         if (reflectiveLoaderInfo.offset < 1) {
             throw new IllegalStateException("Reflective Loader Offset was not found.");
         } else {
-            byte[] var4 = new byte[]{-52, -112, -112, -112, -112, -112, -112, -112};
-            reflectiveLoaderInfo.realOffset = CommonUtils.indexOf(dll, var4, reflectiveLoaderInfo.offset, reflectiveLoaderInfo.offset + 64);
+            byte[] placeholder = new byte[]{-52, -112, -112, -112, -112, -112, -112, -112};
+            reflectiveLoaderInfo.realOffset = CommonUtils.indexOf(dll, placeholder, reflectiveLoaderInfo.offset, reflectiveLoaderInfo.offset + 64);
 
             String step = "Reflective Loader Space Offset: " + reflectiveLoaderInfo.offset + " Real Offset: " + reflectiveLoaderInfo.realOffset;
             DevLog.log(DevLog.STORY.CS0541, ReflectiveDLL.class, "getReflectiveLoaderInfo", step);
@@ -75,6 +75,7 @@ public class ReflectiveDLL {
     public static int findReflectiveLoaderLength(byte[] dll, int offset) {
         String step = "Finding Reflective Loader Length at Offset: " + offset;
         DevLog.log(DevLog.STORY.CS0541, ReflectiveDLL.class, "findReflectiveLoaderLength", step);
+
         if (dll == null) {
             throw new NullPointerException("Reflective loader info error. Data is null.");
         } else if (dll.length < offset + 1) {

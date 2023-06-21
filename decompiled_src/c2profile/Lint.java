@@ -730,7 +730,7 @@ public class Lint {
                     var4.append("\n\u001b[01;30m");
                     var4.append("----------------");
                     var4.append("\n\u001b[01;31m");
-                    var4.append("aaa" + var7 + "<domain>");
+                    var4.append("patchDOS" + var7 + "<domain>");
                     if (var3.hasString(var6)) {
                         var4.append(" = ");
                         var4.append(var3.getString(var6));

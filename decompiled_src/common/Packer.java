@@ -65,11 +65,11 @@ public class Packer {
         }
     }
 
-    public void addByte(int var1) {
+    public void addByte(int i) {
         try {
-            this.data.write((byte) var1);
+            this.data.write((byte) i);
         } catch (IOException var3) {
-            MudgeSanity.logException("addByte: " + var1, var3, false);
+            MudgeSanity.logException("addByte: " + i, var3, false);
         }
     }
 
