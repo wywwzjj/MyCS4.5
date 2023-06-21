@@ -102,10 +102,10 @@ public class DesktopJob implements Callback {
         byte[] var4;
         if (this.isInject) {
             if (this.is64) {
-                var4 = ReflectiveDLL.patchDOSHeaderX64(var3, 170532320);
+                var4 = ReflectiveDLL.patchDOSHeaderX64(var3, ReflectiveDLL.EXIT_FUNK_THREAD);
                 this.builder.setCommand(46);
             } else {
-                var4 = ReflectiveDLL.patchDOSHeader(var3, 170532320);
+                var4 = ReflectiveDLL.patchDOSHeader(var3, ReflectiveDLL.EXIT_FUNK_THREAD);
                 this.builder.setCommand(45);
             }
 

@@ -12,10 +12,10 @@ import java.util.Arrays;
 import java.util.Iterator;
 
 public class MalleablePE {
-    Profile A;
+    Profile profile;
 
-    public MalleablePE(Profile var1) {
-        this.A = var1;
+    public MalleablePE(Profile profile) {
+        this.profile = profile;
     }
 
     public byte[] strings(byte[] var1) {
@@ -25,9 +25,8 @@ public class MalleablePE {
             CommonUtils.print_error("new string table not found (MalleablePE)");
             return var1;
         } else {
-            SmartBuffer var4 = this.A.getToString(".stage").copy();
+            SmartBuffer var4 = this.profile.getToString(".stage").copy();
             Iterator var5 = var4.iterator();
-
             while (var5.hasNext()) {
                 String var6 = CommonUtils.bString((byte[]) var5.next()).trim();
                 if (CommonUtils.isin(var6, var2)) {
@@ -47,73 +46,74 @@ public class MalleablePE {
         }
     }
 
-    public byte[] process(byte[] dll, String arch) {
-        PEParser peParser = PEParser.load(dll);
-        ReflectiveLoaderInfo reflectiveLoaderInfo = ReflectiveDLL.getReflectiveLoaderInfo(peParser, dll);
-        dll = this.pre_process(dll, arch);
-        return this.post_process(dll, arch, reflectiveLoaderInfo);
+    public byte[] process(byte[] pe, String arch) {
+        PEParser peParser = PEParser.load(pe);
+        ReflectiveLoaderInfo reflectiveLoaderInfo = ReflectiveDLL.getReflectiveLoaderInfo(peParser, pe);
+        pe = this.pre_process(pe, arch);
+        return this.post_process(pe, arch, reflectiveLoaderInfo);
     }
 
-    public byte[] pre_process(byte[] dll, String arch) {
-        dll = this.strings(dll);
-        boolean var3 = this.A.option(".stage.userwx");
-        int var4 = this.A.getInt(".stage.image_size_" + arch);
-        String var5 = this.A.getString(".stage.compile_time");
-        boolean var6 = this.A.option(".stage.obfuscate");
-        String var7 = this.A.getString(".stage.name");
-        int var8 = this.A.getInt(".stage.checksum");
-        String var9 = this.A.getString(".stage.module_" + arch);
-        boolean var10 = this.A.option(".stage.stomppe");
-        String var11 = this.A.getString(".stage.rich_header");
-        int var12 = this.A.getInt(".stage.entry_point");
-        PEEditor peEditor = new PEEditor(dll);
+    public byte[] pre_process(byte[] pe, String arch) {
+        pe = this.strings(pe);
+        boolean useRWX = this.profile.option(".stage.userwx");
+        int imageSize = this.profile.getInt(".stage.image_size_" + arch);
+        String compileTime = this.profile.getString(".stage.compile_time");
+        boolean obfuscate = this.profile.option(".stage.obfuscate");
+        String name = this.profile.getString(".stage.name");
+        int checksum = this.profile.getInt(".stage.checksum");
+        String module = this.profile.getString(".stage.module_" + arch);
+        boolean stompPE = this.profile.option(".stage.stomppe");
+        String richHeader = this.profile.getString(".stage.rich_header");
+        int entrypoint = this.profile.getInt(".stage.entry_point");
+
+        PEEditor peEditor = new PEEditor(pe);
         if ("true".equalsIgnoreCase(TeamServerProps.getPropsFile().getString("logging.PEEditor_MalleablePE", "false"))) {
             peEditor.setLogActions(true);
         }
 
         peEditor.checkAssertions();
-        if (!"<DEFAULT>".equals(var11)) {
-            peEditor.insertRichHeader(CommonUtils.toBytes(var11));
+        if (!"<DEFAULT>".equals(richHeader)) {
+            peEditor.insertRichHeader(CommonUtils.toBytes(richHeader));
         }
 
-        if (var10) {
+        if (stompPE) {
             peEditor.stompPE();
         }
 
-        if (var3) {
-            peEditor.setRWXHint(var3);
+        if (useRWX) {
+            peEditor.setRWXHint(useRWX);
         }
 
-        if (!var5.equals("")) {
-            peEditor.setCompileTime(var5);
+        if (!compileTime.equals("")) {
+            peEditor.setCompileTime(compileTime);
         }
 
-        if (var4 > 0) {
-            peEditor.setImageSize(var4);
+        if (imageSize > 0) {
+            peEditor.setImageSize(imageSize);
         }
 
-        if (var8 > 0) {
-            peEditor.setChecksum(var8);
+        if (checksum > 0) {
+            peEditor.setChecksum(checksum);
         }
 
-        if (!var7.equals("")) {
-            peEditor.setExportName(var7);
+        if (!name.equals("")) {
+            peEditor.setExportName(name);
         }
 
-        if (var12 >= 0) {
-            peEditor.setEntryPoint(var12);
+        if (entrypoint >= 0) {
+            peEditor.setEntryPoint(entrypoint);
         }
 
-        peEditor.obfuscate(var6);
-        if (!var9.equals("")) {
-            peEditor.setModuleStomp(var9);
+        peEditor.obfuscate(obfuscate);
+        if (!module.equals("")) {
+            peEditor.setModuleStomp(module);
         }
 
         return peEditor.getImage();
     }
 
-    public byte[] post_process(byte[] var1, String arch, ReflectiveLoaderInfo reflectiveLoaderInfo) {
-        byte[] var4 = (new BeaconRDLL(this.A, arch)).process(var1, reflectiveLoaderInfo);
+    public byte[] post_process(byte[] pe, String arch, ReflectiveLoaderInfo reflectiveLoaderInfo) {
+        byte[] var4 = (new BeaconRDLL(this.profile, arch)).process(pe, reflectiveLoaderInfo);
         String fileName;
         if ("x86".equals(arch)) {
             fileName = ".stage.transform-x86";
@@ -124,7 +124,7 @@ public class MalleablePE {
             var4 = new byte[0];
         }
 
-        Program program = this.A.getProgram(fileName);
+        Program program = this.profile.getProgram(fileName);
         return program == null ? var4 : program.transformData(var4);
     }
 }

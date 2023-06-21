@@ -92,6 +92,8 @@ public class BeaconPayload extends BeaconConstants {
 
         BeaconDLL beaconDLL = new BeaconDLL(fileName);
         beaconDLL.originalDLL = this.exportBeaconStage(port, callbackHosts, isDNS, isHTTPS, fileName);
+
+        // pre- and post-process the DLL
         beaconDLL.peProcessedDLL = this.pe.process(beaconDLL.originalDLL, this.arch);
 
         if (this.client == null) {
@@ -106,6 +108,8 @@ public class BeaconPayload extends BeaconConstants {
                 }
 
                 DevLog.log(DevLog.STORY.CS0541, this.getClass(), "exportBeaconStageHTTP", "Using Custom Ref Loader: " + beaconDLL.customFileName);
+
+                // use original dll as custom loader to pass BEACON_RDLL_GENERATE
                 beaconDLL.customDLL = this.exportBeaconStage(port, callbackHosts, isDNS, isHTTPS, beaconDLL.customFileName);
             }
         }
@@ -507,8 +511,8 @@ public class BeaconPayload extends BeaconConstants {
             originalDll = CommonUtils.replaceAt(originalDll, CommonUtils.bString(patchedSettings), settingsIdx);
 
             return CommonUtils.toBytes(originalDll);
-        } catch (IOException var27) {
-            MudgeSanity.logException("export Beacon stage: " + template, var27, false);
+        } catch (IOException ioException) {
+            MudgeSanity.logException("export Beacon stage: " + template, ioException, false);
             return new byte[0];
         }
     }

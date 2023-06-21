@@ -9,12 +9,12 @@ public class BeaconRDLL {
     protected byte[] MZ_header;
     protected byte[] PE_header;
 
-    public BeaconRDLL(Profile var1, String var2) {
-        this.profile = var1;
-        this.arch = var2;
-        AssertUtils.TestArch(var2);
-        this.MZ_header = var1.getStringAsBytes(".stage.magic_mz_" + var2);
-        this.PE_header = var1.getStringAsBytes(".stage.magic_pe");
+    public BeaconRDLL(Profile profile, String arch) {
+        this.profile = profile;
+        this.arch = arch;
+        AssertUtils.TestArch(arch);
+        this.MZ_header = profile.getStringAsBytes(".stage.magic_mz_" + arch);
+        this.PE_header = profile.getStringAsBytes(".stage.magic_pe");
     }
 
     public byte[] getPatch(int var1) {
@@ -40,12 +40,13 @@ public class BeaconRDLL {
     }
 
     protected byte[] getReflectiveLoaderFunction() {
-        String loaderFunction = "getReflectiveLoaderFunction";
-        DevLog.log(DevLog.STORY.CS0217, this.getClass(), loaderFunction, "=============================== " + this.getLoaderFile());
+        DevLog.log(DevLog.STORY.CS0217, this.getClass(), "getReflectiveLoaderFunction", "=============================== " + this.getLoaderFile());
         byte[] rLoaderContent = SleevedResource.readResource(this.getLoaderFile());
+
         OBJExecutableSimple objExecutableSimple = new OBJExecutableSimple(rLoaderContent);
         objExecutableSimple.parse();
         objExecutableSimple.processRelocations();
+
         if (objExecutableSimple.hasErrors()) {
             CommonUtils.print_error("RDLL parser errors:\n" + objExecutableSimple.getErrors());
             throw new RuntimeException("Can't parser rDLL loader file:\n" + objExecutableSimple.getErrors());
@@ -58,7 +59,7 @@ public class BeaconRDLL {
                 bytes[i] = code[i % code.length];
             }
 
-            DevLog.log(DevLog.STORY.CS0217, this.getClass(), loaderFunction, "Returning reflective loader with code length: " + code.length);
+            DevLog.log(DevLog.STORY.CS0217, this.getClass(), "getReflectiveLoaderFunction", "Returning reflective loader with code length: " + code.length);
             return bytes;
         }
     }
@@ -107,15 +108,16 @@ public class BeaconRDLL {
         }
     }
 
-    public byte[] process(byte[] var1, ReflectiveLoaderInfo reflectiveLoaderInfo) {
-        PEParser peParser = PEParser.load(var1);
+    public byte[] process(byte[] dll, ReflectiveLoaderInfo reflectiveLoaderInfo) {
+        PEParser peParser = PEParser.load(dll);
         byte[] var4 = this.getPatch(reflectiveLoaderInfo.offset);
         byte[] var5 = this.getReflectiveLoaderFunction();
         this.fixLoaderMZ(var5);
         this.fixLoaderPE(var5);
-        this.setPE(peParser, var1);
-        ReflectiveDLL.setReflectiveLoader(peParser, var1, var5, reflectiveLoaderInfo);
-        CommonUtils.memcpy(var1, var4, var4.length);
+        this.setPE(peParser, dll);
+
+        ReflectiveDLL.setReflectiveLoader(peParser, dll, var5, reflectiveLoaderInfo);
+        CommonUtils.memcpy(dll, var4, var4.length);
         if ("x64".equals(this.arch)) {
             AssertUtils.Test(peParser.is64(), "Asked to provide x64 patch to x86 Beacon DLL");
         } else {
@@ -124,6 +126,6 @@ public class BeaconRDLL {
 
         AssertUtils.Test(var4.length <= 60, this.arch + " DOS header is too big. Expect a crash");
         AssertUtils.Test(reflectiveLoaderInfo.offset > 0, "Could not find ReflectiveLoader export in DLL");
-        return var1;
+        return dll;
     }
 }

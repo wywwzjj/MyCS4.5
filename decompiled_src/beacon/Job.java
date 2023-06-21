@@ -110,10 +110,10 @@ public abstract class Job {
         this.arch = arch;
         byte[] dllContent = this.getDLLContent();
         if (arch.equals("x64")) {
-            dllContent = ReflectiveDLL.patchDOSHeaderX64(dllContent, 170532320);
+            dllContent = ReflectiveDLL.patchDOSHeaderX64(dllContent, ReflectiveDLL.EXIT_FUNK_THREAD);
             this.builder.setCommand(43);
         } else {
-            dllContent = ReflectiveDLL.patchDOSHeader(dllContent, 170532320);
+            dllContent = ReflectiveDLL.patchDOSHeader(dllContent, ReflectiveDLL.EXIT_FUNK_THREAD);
             this.builder.setCommand(9);
         }
 

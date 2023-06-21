@@ -4,7 +4,7 @@ public class BeaconDLL {
     public String fileName = "";
     public byte[] originalDLL;
     public byte[] peProcessedDLL;
-    public int customLoaderSize = 5;
+    public int customLoaderSize = 5;  // the unit is KB
     public String customFileName = "";
     public byte[] customDLL;
 
@@ -15,15 +15,12 @@ public class BeaconDLL {
         this.fileName = fileName;
     }
 
-    public void setCustomLoaderSize(int var1) {
-        switch (var1) {
-            case 0:
-            case 5:
-            case 100:
-                this.customLoaderSize = var1;
-                return;
-            default:
-                throw new IllegalArgumentException("Custom Loader Size is invalid: " + this.customLoaderSize);
+    public void setCustomLoaderSize(int customLoaderSize) {
+        switch (customLoaderSize) {
+            case 0, 5, 100 -> {
+                this.customLoaderSize = customLoaderSize;
+            }
+            default -> throw new IllegalArgumentException("Custom Loader Size is invalid: " + this.customLoaderSize);
         }
     }
 
@@ -32,14 +29,10 @@ public class BeaconDLL {
     }
 
     public String getCustomLoaderExtension() {
-        switch (this.customLoaderSize) {
-            case 0:
-            case 5:
-                return "";
-            case 100:
-                return ".rl100k";
-            default:
-                throw new IllegalStateException("Custom Loader Size is undefined: " + this.customLoaderSize);
-        }
+        return switch (this.customLoaderSize) {
+            case 0, 5 -> "";
+            case 100 -> ".rl100k";
+            default -> throw new IllegalStateException("Custom Loader Size is undefined: " + this.customLoaderSize);
+        };
     }
 }
