@@ -14,27 +14,27 @@ public class PEEditor {
     protected byte[] bdata = new byte[8];
     protected ByteBuffer buffer = null;
     protected int origch = 0;
-    private boolean A = false;
+    private boolean enableLog = false;
 
-    public PEEditor(byte[] var1) {
-        this.data = var1;
+    public PEEditor(byte[] pe) {
+        this.data = pe;
         this.buffer = ByteBuffer.wrap(this.bdata);
         this.buffer.order(ByteOrder.LITTLE_ENDIAN);
     }
 
-    public static void main(String[] var0) {
-        byte[] var1 = CommonUtils.readFile(var0[0]);
-        PEEditor var2 = new PEEditor(var1);
+    public static void main(String[] args) {
+        byte[] pe = CommonUtils.readFile(args[0]);
+        PEEditor peEditor = new PEEditor(pe);
         if ("true".equalsIgnoreCase(TeamServerProps.getPropsFile().getString("logging.PEEditor_main", "false"))) {
-            var2.setLogActions(true);
+            peEditor.setLogActions(true);
         }
 
-        var2.setCompileTime(System.currentTimeMillis() + 3600000L);
-        var2.setImageSize(512000L);
-        var2.setRWXHint(true);
-        var2.obfuscate(false);
-        PEParser var3 = PEParser.load(var2.getImage());
-        System.out.println(var3);
+        peEditor.setCompileTime(System.currentTimeMillis() + 3600000L);
+        peEditor.setImageSize(512000L);
+        peEditor.setRWXHint(true);
+        peEditor.obfuscate(false);
+        PEParser peParser = PEParser.load(peEditor.getImage());
+        System.out.println(peParser);
     }
 
     public byte[] getImage() {
@@ -51,18 +51,18 @@ public class PEEditor {
 
     public boolean patchCode(byte[] var1, byte[] var2) {
         String var3 = "Patching Code in .text section: FindMeSize=" + var1.length + " FindMe:" + CommonUtils.toHexString(var1) + " ReplaceMeSize=" + var2.length + " ReplaceMe:" + CommonUtils.toHexString(var2);
-        this.A(var3);
+        this.log(var3);
         int var4 = this.getInfo().get(".text.PointerToRawData");
         int var5 = var4 + this.getInfo().get(".text.SizeOfRawData");
-        this.A("Patching Code: Searching for code starting at " + var4 + " ending at " + var5);
+        this.log("Patching Code: Searching for code starting at " + var4 + " ending at " + var5);
         int var6 = CommonUtils.indexOf(this.data, var1, var4, var5);
         if (var6 == -1) {
-            this.A("Patching Code: Code to replace was not found.");
+            this.log("Patching Code: Code to replace was not found.");
             return false;
         } else {
             System.arraycopy(var2, 0, this.data, var6 + 0, var2.length);
 
-            this.A("Patched Code: Index=" + var6);
+            this.log("Patched Code: Index=" + var6);
             return true;
         }
     }
@@ -77,28 +77,28 @@ public class PEEditor {
     }
 
     public void updateChecksum() {
-        this.A("Updating Checksum:");
+        this.log("Updating Checksum:");
         long var1 = this.getInfo().checksum();
         this.setChecksum(var1);
-        this.A("Updated Checksum: " + var1);
+        this.log("Updated Checksum: " + var1);
     }
 
     public void setModuleStomp(String var1) {
-        this.A("Setting Module Stomp: Lib=" + var1);
+        this.log("Setting Module Stomp: Lib=" + var1);
         this.setCharacteristic(16384, true);
         this.setString(64, CommonUtils.randomData(64));
         this.setStringZ(64, var1);
-        this.A("Set Module Stomp:");
+        this.log("Set Module Stomp:");
     }
 
     public void stompPE() {
-        this.A("Stomping PE:");
+        this.log("Stomping PE:");
         this.setCharacteristic(1, true);
-        this.A("Stomped PE:");
+        this.log("Stomped PE:");
     }
 
     public void insertRichHeader(byte[] var1) {
-        this.A("Inserting Rich Header: (size=" + var1.length + ") RichHeader: " + CommonUtils.toHex(var1));
+        this.log("Inserting Rich Header: (size=" + var1.length + ") RichHeader: " + CommonUtils.toHex(var1));
         this.removeRichHeader();
         if (var1.length != 0) {
             if (var1.length % 4 != 0) {
@@ -112,12 +112,12 @@ public class PEEditor {
             byte[] var6 = CommonUtils.join(var4, var1, var5);
             System.arraycopy(var6, 0, this.data, 0, 1024);
             this.info = PEParser.load(this.data);
-            this.A("Inserted Rich Header:");
+            this.log("Inserted Rich Header:");
         }
     }
 
     public void removeRichHeader() {
-        this.A("Removing Rich Header:");
+        this.log("Removing Rich Header:");
         if (this.getInfo().getRichHeaderSize() != 0) {
             long var1 = this.getInfo().get("e_lfanew");
             this.setValueAt("e_lfanew", 128L);
@@ -127,12 +127,12 @@ public class PEEditor {
             byte[] var6 = CommonUtils.join(var3, var4, var5);
             System.arraycopy(var6, 0, this.data, 0, 1024);
             this.info = PEParser.load(this.data);
-            this.A("Removed Rich Header:");
+            this.log("Removed Rich Header:");
         }
     }
 
     public void setExportName(String var1) {
-        this.A("Setting Export Name: Value=" + var1);
+        this.log("Setting Export Name: Value=" + var1);
         if (!var1.equals(this.getInfo().getString("Export.Name"))) {
             int var2 = CommonUtils.bString(this.data).indexOf(var1 + '\u0000');
             if (var2 > 0) {
@@ -143,48 +143,48 @@ public class PEEditor {
                 CommonUtils.print_warn("setExportName() failed. " + var1 + " not found in strings table");
             }
 
-            this.A("Set Export Name:");
+            this.log("Set Export Name:");
         }
     }
 
     public void setChecksum(long var1) {
-        this.A("Setting Checksum [long]: Checksum=" + var1);
+        this.log("Setting Checksum [long]: Checksum=" + var1);
         this.setLong(this.getInfo().getLocation("CheckSum"), var1);
-        this.A("Set Checksum [long]:");
+        this.log("Set Checksum [long]:");
     }
 
     public void setAddressOfEntryPoint(long var1) {
-        this.A("Setting Address Of Entry Point: Value=" + var1);
+        this.log("Setting Address Of Entry Point: Value=" + var1);
         this.setValueAt("AddressOfEntryPoint", var1);
-        this.A("Set Address Of Entry Point:");
+        this.log("Set Address Of Entry Point:");
     }
 
     public void setEntryPoint(long var1) {
-        this.A("Setting/Fixing Entry Point: Value=" + var1);
+        this.log("Setting/Fixing Entry Point: Value=" + var1);
         long var3 = this.getInfo().get("AddressOfEntryPoint");
         this.setValueAt("LoaderFlags", var3);
         this.setCharacteristic(4096, true);
         this.setAddressOfEntryPoint(var1);
-        this.A("Set/Fixed Entry Point:");
+        this.log("Set/Fixed Entry Point:");
     }
 
-    public void setString(int var1, byte[] var2) {
-        this.A("Setting String [byte array]: Offset=" + var1 + " Length=" + var2.length + " Value=" + CommonUtils.toHexString(var2));
+    public void setString(int offset, byte[] dest) {
+        this.log("Setting String [byte array]: Offset=" + offset + " Length=" + dest.length + " Value=" + CommonUtils.toHexString(dest));
 
-        System.arraycopy(var2, 0, this.data, 0 + var1, var2.length);
+        System.arraycopy(dest, 0, this.data, offset, dest.length);
 
-        this.A("Set String [byte array]:");
+        this.log("Set String [byte array]:");
     }
 
     public void setStringZ(int var1, String var2) {
-        this.A("Setting String [zero terminated]: Offset=" + var1 + " Value=" + var2);
+        this.log("Setting String [zero terminated]: Offset=" + var1 + " Value=" + var2);
 
         for (int var3 = 0; var3 < var2.length(); ++var3) {
             this.data[var3 + var1] = (byte) var2.charAt(var3);
         }
 
         this.data[var1 + var2.length()] = 0;
-        this.A("Set String [zero terminated]:");
+        this.log("Set String [zero terminated]:");
     }
 
     public int getInt(int var1) {
@@ -197,79 +197,79 @@ public class PEEditor {
         return (int) this.getInfo().fixAddress(this.buffer.getInt());
     }
 
-    public void setLong(int var1, long var2) {
-        this.A("Setting Long Value: Offset=" + var1 + " Value=" + var2);
+    public void setLong(int offset, long var2) {
+        this.log("Setting Long Value: Offset=" + offset + " Value=" + var2);
         CommonUtils.clearBuffer(this.buffer);
         this.buffer.putLong(0, var2);
 
-        System.arraycopy(this.bdata, 0, this.data, 0 + var1, 4);
+        System.arraycopy(this.bdata, 0, this.data, offset, 4);
 
-        this.A("Set Long Value:");
+        this.log("Set Long Value:");
     }
 
     public void setShort(int var1, long var2) {
-        this.A("Setting Short Value: Offset=" + var1 + " Value=" + var2 + " CastShort=" + (short) ((int) var2));
+        this.log("Setting Short Value: Offset=" + var1 + " Value=" + var2 + " CastShort=" + (short) ((int) var2));
         CommonUtils.clearBuffer(this.buffer);
         this.buffer.putShort(0, (short) ((int) var2));
 
-        System.arraycopy(this.bdata, 0, this.data, 0 + var1, 2);
+        System.arraycopy(this.bdata, 0, this.data, var1, 2);
 
-        this.A("Set Short Value:");
+        this.log("Set Short Value:");
     }
 
-    public void setCharacteristic(int var1, boolean var2) {
-        this.A("Setting Characteristic: Key=" + var1 + " Enable=" + var2);
-        int var3 = this.getInfo().getLocation("Characteristics");
+    public void setCharacteristic(int key, boolean var2) {
+        this.log("Setting Characteristic: Key=" + key + " Enable=" + var2);
+        int characteristics = this.getInfo().getLocation("Characteristics");
         if (var2) {
-            this.origch |= var1;
+            this.origch |= key;
         } else {
-            this.origch &= ~var1;
+            this.origch &= ~key;
         }
 
-        this.setShort(var3, this.origch);
-        this.A("Setting Characteristic: Offset=" + var3);
+        this.setShort(characteristics, this.origch);
+        this.log("Setting Characteristic: Offset=" + characteristics);
     }
 
     public void setSectionCharacteristics(String var1, long var2) {
-        this.A("Setting Section Characteristics: Section=" + var1 + " Value=" + var2);
+        this.log("Setting Section Characteristics: Section=" + var1 + " Value=" + var2);
         int var4 = this.getInfo().getLocation(var1 + ".Characteristics");
         this.setLong(var4, var2);
-        this.A("Set Section Characteristics: Offset=" + var4);
+        this.log("Set Section Characteristics: Offset=" + var4);
     }
 
     public void setCompileTime(String var1) {
-        this.A("Setting Compile Time [string]: Date=" + var1);
+        this.log("Setting Compile Time [string]: Date=" + var1);
         this.setCompileTime(CommonUtils.parseDate(var1, "dd MMM yyyy HH:mm:ss"));
-        this.A("Set Compile Time [string]");
+        this.log("Set Compile Time [string]");
     }
 
     public void setCompileTime(long var1) {
-        this.A("Setting Compile Time [long]: Date=" + var1);
+        this.log("Setting Compile Time [long]: Date=" + var1);
         int var3 = this.getInfo().getLocation("TimeDateStamp");
         this.setLong(var3, var1 / 1000L);
-        this.A("Set Compile Time [long]: Offset=" + var3);
+        this.log("Set Compile Time [long]: Offset=" + var3);
     }
 
     public void setValueAt(String var1, long var2) {
-        this.A("Setting Long Value At: LocationName=" + var1 + " Value=" + var2);
+        this.log("Setting Long Value At: LocationName=" + var1 + " Value=" + var2);
         int var4 = this.getInfo().getLocation(var1);
         this.setLong(var4, var2);
-        this.A("Set Long Value At: offset=" + var4);
+        this.log("Set Long Value At: offset=" + var4);
     }
 
     public void setImageSize(long var1) {
-        this.A("Setting Image Size: size=" + var1);
+        this.log("Setting Image Size: size=" + var1);
         int var3 = this.getInfo().getLocation("SizeOfImage");
         this.setLong(var3, var1);
     }
 
     public void setRWXHint(boolean var1) {
-        this.A("Setting RWX Hint: Value=" + var1);
+        this.log("Setting RWX Hint: Value=" + var1);
         this.setCharacteristic(32768, var1);
     }
 
     public void stomp(int var1) {
-        this.A("Stomping: location=" + var1);
+        this.log("Stomping: location=" + var1);
         int var2 = 0;
 
         for (StringBuilder var3 = new StringBuilder(); this.data[var1] != 0; ++var2) {
@@ -279,102 +279,103 @@ public class PEEditor {
         }
 
         this.data[var1] = 0;
-        this.A("Stomped: length=" + var2);
+        this.log("Stomped: length=" + var2);
     }
 
-    public void mask(int var1, int var2, byte var3) {
-        byte[] var10000;
-        this.A("Masking Memory: start=" + var1 + " length=" + var2);
+    public void mask(int start, int size, byte xor) {
+        byte[] bytes;
+        this.log("Masking Memory: start=" + start + " length=" + size);
 
-        for (int var5 = var1; var5 < var1 + var2; ++var5) {
-            var10000 = this.data;
-            var10000[var5] ^= var3;
+        for (int i = start; i < start + size; ++i) {
+            bytes = this.data;
+            bytes[i] ^= xor;
         }
     }
 
-    public void maskString(int var1, byte var2) {
-        byte[] var10000;
-        this.A("Masking String: location=" + var1);
+    public void maskString(int location, byte xor) {
+        byte[] bytes;
+        this.log("Masking String: location=" + location);
 
-        StringBuffer var4;
-        for (var4 = new StringBuffer(); this.data[var1] != 0; ++var1) {
-            var4.append((char) this.data[var1]);
-            var10000 = this.data;
-            var10000[var1] ^= var2;
+        StringBuilder stringBuilder;
+        for (stringBuilder = new StringBuilder(); this.data[location] != 0; ++location) {
+            stringBuilder.append((char) this.data[location]);
+            bytes = this.data;
+            bytes[location] ^= xor;
         }
 
-        var10000 = this.data;
-        var10000[var1] ^= var2;
-        if (var4.toString().length() >= 63) {
-            CommonUtils.print_error("String '" + var4 + "' is >=63 characters! Obfuscate WILL crash");
+        bytes = this.data;
+        bytes[location] ^= xor;
+        if (stringBuilder.toString().length() >= 63) {
+            CommonUtils.print_error("String '" + stringBuilder + "' is >=63 characters! Obfuscate WILL crash");
         }
 
-        this.A("Masked String: Length=" + var4.toString().length());
+        this.log("Masked String: Length=" + stringBuilder.toString().length());
     }
 
-    public void obfuscate(boolean var1) {
-        this.A("Obfuscating: DoIt: " + var1);
-        if (var1) {
+    public void obfuscate(boolean enable) {
+        this.log("Obfuscating: DoIt: " + enable);
+        if (enable) {
             this._obfuscate();
             this.obfuscatePEHeader();
         } else {
             this.setLong(this.getInfo().getLocation("NumberOfSymbols"), 0L);
         }
 
-        this.A("Obfuscating Finished");
+        this.log("Obfuscating Finished");
     }
 
     public void obfuscatePEHeader() {
-        this.A("Obfuscating PE Header");
-        int var1 = this.getInfo().get("e_lfanew");
-        byte[] var2 = CommonUtils.randomData(var1 - 64);
-        this.setString(64, var2);
-        var1 = this.getInfo().get("SizeOfHeaders") - this.getInfo().getLocation("HeaderSlack");
-        var2 = CommonUtils.randomData(var1 - 4);
-        this.setString(this.getInfo().getLocation("HeaderSlack"), var2);
-        this.A("Obfuscating PE Header Finished");
+        this.log("Obfuscating PE Header");
+        int ntHeaderOffset = this.getInfo().get("e_lfanew");
+        byte[] randomOffset = CommonUtils.randomData(ntHeaderOffset - 64);
+        this.setString(64, randomOffset);
+
+        int cnt = this.getInfo().get("SizeOfHeaders") - this.getInfo().getLocation("HeaderSlack");
+        randomOffset = CommonUtils.randomData(cnt - 4);
+        this.setString(this.getInfo().getLocation("HeaderSlack"), randomOffset);
+
+        this.log("Obfuscating PE Header Finished");
     }
 
-    public void maskSection(String var1, byte var2) {
-        byte[] var10000 = new byte[]{var2};
-        String var4 = "Masking Section: name=" + var1;
-        this.A(var4);
-        if (!this.getInfo().hasSection(var1)) {
-            CommonUtils.print_stat("Will not mask '" + var1 + "'");
+    public void maskSection(String sectionName, byte xor) {
+        this.log("Masking Section: name=" + sectionName);
+
+        if (!this.getInfo().hasSection(sectionName)) {
+            CommonUtils.print_stat("Will not mask '" + sectionName + "'");
         } else {
-            int var5 = this.getInfo().get(var1 + ".PointerToRawData");
-            int var6 = this.getInfo().get(var1 + ".SizeOfRawData");
-            this.A("Masking Section: start=" + var5 + " size=" + var6);
-            this.mask(var5, var6, var2);
+            int start = this.getInfo().get(sectionName + ".PointerToRawData");
+            int size = this.getInfo().get(sectionName + ".SizeOfRawData");
+            this.log("Masking Section: start=" + start + " size=" + size);
+            this.mask(start, size, xor);
         }
     }
 
     protected void _obfuscate() {
-        this.A("_Obfuscating");
-        byte var1 = -61;
-        this.setLong(this.getInfo().getLocation("NumberOfSymbols"), var1);
+        this.log("_Obfuscating");
+        byte xor = -61;
+        this.setLong(this.getInfo().getLocation("NumberOfSymbols"), xor);
         Iterator var2 = this.getInfo().stringIterator();
 
         while (var2.hasNext()) {
             int var3 = (Integer) var2.next();
-            this.maskString(var3, var1);
+            this.maskString(var3, xor);
         }
 
-        this.maskSection(".text", var1);
-        this.A("_Obfuscation Finished");
+        this.maskSection(".text", xor);
+        this.log("_Obfuscation Finished");
     }
 
     public boolean isLogActions() {
-        return this.A;
+        return this.enableLog;
     }
 
     public void setLogActions(boolean var1) {
-        this.A = var1;
-        this.A("Log Actions Set: " + var1);
+        this.enableLog = var1;
+        this.log("Log Actions Set: " + var1);
     }
 
-    private void A(String var1) {
-        if (this.A) {
+    private void log(String var1) {
+        if (this.enableLog) {
             CommonUtils.print_info("PEEditor: " + var1);
         }
     }

@@ -469,11 +469,11 @@ public class ArtifactBridge implements Function, Loadable, Predicate {
                     var18 = "evaluate [&extract_reflective_loader]";
                     DevLog.log(DevLog.STORY.CS0217, this.getClass(), var18, "Processing Extract Reflective Loader.");
 
-                    byte[] bytes = CommonUtils.toBytes(BridgeUtilities.getString(stack, ""));
+                    byte[] bof = CommonUtils.toBytes(BridgeUtilities.getString(stack, ""));
 
-                    DevLog.log(DevLog.STORY.CS0217, this.getClass(), var18, "binBlob Length: " + bytes.length);
+                    DevLog.log(DevLog.STORY.CS0217, this.getClass(), var18, "binBlob Length: " + bof.length);
 
-                    OBJExecutableSimple objExecutableSimple = new OBJExecutableSimple(bytes);
+                    OBJExecutableSimple objExecutableSimple = new OBJExecutableSimple(bof);
                     objExecutableSimple.parse();
                     objExecutableSimple.processRelocations();
                     if (objExecutableSimple.hasErrors()) {
